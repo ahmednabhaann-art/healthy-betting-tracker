@@ -1,0 +1,17 @@
+{
+  "capital": null,
+  "bets": [
+    {"id":"83161337247","date":"2026-06-16","match":"France - Senegal","pick":"12 And Both Teams To Score - Yes","stake":22.5,"odds":2.83,"start":"17/06/2026 00:00","result":"pending","profit":0},
+    {"id":"83161310981","date":"2026-06-16","match":"Argentina - Algeria","pick":"12 And Both Teams To Score - Yes","stake":20,"odds":3.125,"start":"17/06/2026 06:00","result":"pending","profit":0},
+    {"id":"83161233367","date":"2026-06-16","match":"Iraq - Norway","pick":"W2 And Both Teams To Score - Yes","stake":20,"odds":3,"start":"17/06/2026 03:00","result":"pending","profit":0},
+    {"id":"83161154933","date":"2026-06-16","match":"France - Senegal","pick":"W1 And Both Teams To Score - Yes","stake":15,"odds":3.2,"start":"17/06/2026 00:00","result":"pending","profit":0},
+    {"id":"83161106843","date":"2026-06-16","match":"France - Senegal","pick":"Both Teams To Score - Yes","stake":15,"odds":1.99,"start":"17/06/2026 00:00","result":"pending","profit":0},
+    {"id":"83210221641","date":"2026-06-17","match":"Portugal - DR Congo","pick":"Cristiano Ronaldo Will Score Over 1.5","stake":20,"odds":4.4,"start":"17/06/2026 22:00","result":"pending","profit":0},
+    {"id":"83210015257","date":"2026-06-17","match":"Ghana - Panama","pick":"X And Both Teams To Score - Yes","stake":20,"odds":4.5,"start":"18/06/2026 04:00","result":"pending","profit":0},
+    {"id":"83209987855","date":"2026-06-17","match":"England - Croatia","pick":"X And Both Teams To Score - Yes","stake":10,"odds":4.85,"start":"18/06/2026 01:00","result":"pending","profit":0},
+    {"id":"83209970635","date":"2026-06-17","match":"Portugal - DR Congo","pick":"W1 And Both Teams To Score - Yes","stake":10,"odds":3.4,"start":"17/06/2026 22:00","result":"pending","profit":0},
+    {"id":"83209952995","date":"2026-06-17","match":"Portugal - DR Congo","pick":"Correct Score 4-1","stake":10,"odds":17,"start":"17/06/2026 22:00","result":"pending","profit":0},
+    {"id":"83209917925","date":"2026-06-17","match":"Portugal - DR Congo","pick":"Total Over (3)","stake":25,"odds":2.25,"start":"17/06/2026 22:00","result":"pending","profit":0},
+    {"id":"83193927137","date":"2026-06-17","match":"Austria - Jordan","pick":"Both Teams To Score - Yes","stake":10,"odds":4.21,"start":"17/06/2026 09:00","result":"win","profit":32.1}
+  ]
+}
