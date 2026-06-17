@@ -336,8 +336,8 @@
     </div>
     <div class="rules-panel" id="rulesPanel">
       <div class="rule-row"><span class="rule-dot"></span><span><b>Sealed capital:</b> set once, never touched again.</span></div>
-      <div class="rule-row"><span class="rule-dot"></span><span><b>Daily ceiling:</b> 100 MYR max/day.</span></div>
-      <div class="rule-row"><span class="rule-dot"></span><span><b>Per bet:</b> 30 MYR max, can go lower, never above.</span></div>
+      <div class="rule-row"><span class="rule-dot"></span><span><b>Daily ceiling:</b> <span id="ruleCeiling">100</span> MYR max/day.</span></div>
+      <div class="rule-row"><span class="rule-dot"></span><span><b>Per bet:</b> <span id="ruleMaxBet">30</span> MYR max, can go lower, never above.</span></div>
       <div class="rule-row"><span class="rule-dot"></span><span><b>Funding:</b> only yesterday's profit — zero profit = no bets.</span></div>
       <div class="rule-row"><span class="rule-dot"></span><span><b>No chasing:</b> pool spent = stop for the day.</span></div>
     </div>
@@ -518,10 +518,20 @@
   </div>
 
   <div class="settings-section">
-    <div class="settings-group-label">Rules</div>
+    <div class="settings-group-label">My Rules</div>
     <div class="settings-card">
-      <div class="settings-row"><div class="settings-row-label">Daily ceiling</div><div class="settings-row-value">MYR 100</div></div>
-      <div class="settings-row"><div class="settings-row-label">Max per bet</div><div class="settings-row-value">MYR 30</div></div>
+      <div class="settings-row">
+        <div><div class="settings-row-label">Daily ceiling</div><div class="settings-row-value" id="set-ceiling-val">MYR 100</div></div>
+        <button class="set-btn" onclick="editRule('dailyCeiling')">Edit</button>
+      </div>
+      <div class="settings-row">
+        <div><div class="settings-row-label">Max per bet</div><div class="settings-row-value" id="set-maxbet-val">MYR 30</div></div>
+        <button class="set-btn" onclick="editRule('maxPerBet')">Edit</button>
+      </div>
+      <div class="settings-row">
+        <div><div class="settings-row-label">Previous earnings</div><div class="settings-row-value" id="set-prevearnings-val">MYR 0</div></div>
+        <button class="set-btn" onclick="editRule('previousEarnings')">Edit</button>
+      </div>
       <div class="settings-row"><div class="settings-row-label">Funding source</div><div class="settings-row-value">Yesterday's profit only</div></div>
       <div class="settings-row"><div class="settings-row-label">Chasing</div><div class="settings-row-value">Never allowed</div></div>
     </div>
@@ -719,6 +729,9 @@ function load() {
   if (!s.theme) s.theme = 'midnight';
   if (!s.currency) s.currency = 'MYR';
   if (s.logOpen === undefined) s.logOpen = true;
+  if (!s.dailyCeiling) s.dailyCeiling = 100;
+  if (!s.maxPerBet) s.maxPerBet = 30;
+  if (s.previousEarnings === undefined) s.previousEarnings = 0;
   return s;
 }
 function save(s) { localStorage.setItem(STORAGE_KEY, JSON.stringify(s)); }
@@ -856,7 +869,7 @@ function potentialForDate(d) { return state.bets.filter(b=>b.date===d&&b.result=
 function potentialProfitForDate(d) { return state.bets.filter(b=>b.date===d&&b.result==='pending').reduce((s,b)=>s+(toWin(b)-b.stake),0); }
 function totalWinForDate(d) { return state.bets.filter(b=>b.date===d).reduce((s,b)=>s+toWin(b),0); }
 function yesterdayStr() { const d=new Date(); d.setDate(d.getDate()-1); return d.toISOString().slice(0,10); }
-function todaysPool() { const p=profitForDate(yesterdayStr()); return p<=0?0:Math.min(p,100); }
+function todaysPool() { const p=profitForDate(yesterdayStr()); return p<=0?0:Math.min(p,state.dailyCeiling); }
 
 /* ── Render home ── */
 function render() {
@@ -884,7 +897,7 @@ function render() {
   if(state.capital===null){banner.innerHTML=`<div class="banner stop">Set your sealed capital first.</div>`;submitBtn.disabled=true;}
   else if(pool<=0){banner.innerHTML=`<div class="banner stop">No pool today — yesterday had no profit.</div>`;submitBtn.disabled=true;}
   else if(remain<=0){banner.innerHTML=`<div class="banner stop">Pool spent — done for today.</div>`;submitBtn.disabled=true;}
-  else{banner.innerHTML=`<div class="banner go">Cleared to bet — ${fmt(remain)} left today (max MYR 30/bet).</div>`;submitBtn.disabled=false;}
+  else{banner.innerHTML=`<div class="banner go">Cleared to bet — ${fmt(remain)} left today (max ${fmt(state.maxPerBet)}/bet).</div>`;submitBtn.disabled=false;}
 
   const tbody=document.getElementById('betLog');
   tbody.innerHTML='';
@@ -916,8 +929,9 @@ function renderAnalytics() {
   const wins=settled.filter(b=>b.result==='win'), losses=settled.filter(b=>b.result==='loss');
   const pending=state.bets.filter(b=>b.result==='pending');
   const totalStaked=settled.reduce((s,b)=>s+b.stake,0);
-  const totalProfit=wins.reduce((s,b)=>s+b.profit,0)-losses.reduce((s,b)=>s+b.stake,0);
-  const roi=totalStaked>0?(totalProfit/totalStaked)*100:0;
+  const betsProfit=wins.reduce((s,b)=>s+b.profit,0)-losses.reduce((s,b)=>s+b.stake,0);
+  const totalProfit=betsProfit+(state.previousEarnings||0);
+  const roi=totalStaked>0?(betsProfit/totalStaked)*100:0;
   const winRate=settled.length>0?(wins.length/settled.length)*100:0;
 
   const pnlEl=document.getElementById('an-pnl');
@@ -1028,6 +1042,23 @@ function renderSettings() {
   document.getElementById('set-curr-name').textContent=`${curr.flag} ${curr.name} (${curr.code})`;
   const rate=curr.rate>100?Math.round(curr.rate):curr.rate.toFixed(curr.rate<1?3:2);
   document.getElementById('set-curr-rate').textContent=curr.code==='MYR'?'Base currency':`1 MYR = ${rate} ${curr.code}`;
+  document.getElementById('set-ceiling-val').textContent=fmt(state.dailyCeiling);
+  document.getElementById('set-maxbet-val').textContent=fmt(state.maxPerBet);
+  document.getElementById('set-prevearnings-val').textContent=fmt(state.previousEarnings);
+  // sync home rules panel
+  const rc=document.getElementById('ruleCeiling'); if(rc) rc.textContent=state.dailyCeiling;
+  const rm=document.getElementById('ruleMaxBet'); if(rm) rm.textContent=state.maxPerBet;
+}
+
+/* ── Editable rules ── */
+function editRule(key) {
+  const labels = { dailyCeiling:'Daily ceiling (MYR)', maxPerBet:'Max per bet (MYR)', previousEarnings:'Previous earnings (MYR)' };
+  const val = prompt(labels[key] + ':', state[key] ?? 0);
+  if (val === null) return;
+  const n = parseFloat(val);
+  if (isNaN(n) || n < 0) { alert('Enter a valid number.'); return; }
+  if (key === 'maxPerBet' && n > state.dailyCeiling) { alert('Max per bet cannot exceed daily ceiling.'); return; }
+  state[key] = n; save(state); render(); renderSettings();
 }
 
 /* ── Capital ── */
@@ -1107,9 +1138,9 @@ document.getElementById('betForm').addEventListener('submit',e=>{
   const stake=parseFloat(document.getElementById('stake').value);
   const slipId=document.getElementById('slipId').value.trim();
   const msg=document.getElementById('formMsg');
-  if(stake>30){msg.textContent='Blocked: max MYR 30/bet.';msg.style.color='var(--red)';return;}
+  if(stake>state.maxPerBet){msg.textContent=`Blocked: max ${fmt(state.maxPerBet)}/bet.`;msg.style.color='var(--red)';return;}
   const pool=todaysPool(),spent=spentForDate(todayStr());
-  if(stake+spent>pool){msg.textContent=`Blocked: only MYR ${(pool-spent).toFixed(0)} left.`;msg.style.color='var(--red)';return;}
+  if(stake+spent>pool){msg.textContent=`Blocked: only ${fmt(pool-spent)} left.`;msg.style.color='var(--red)';return;}
   state.manualBets.push({id:slipId||Date.now().toString(36),date:todayStr(),match,pick,odds:isNaN(odds)?undefined:odds,stake,result:'pending',profit:0});
   save(state);
   document.getElementById('betForm').reset();
@@ -1144,6 +1175,10 @@ function parseSlip() {
   msg.style.color=filled>=3?'var(--green)':'var(--amber)';
   msg.textContent=filled>=3?`Filled ${filled}/4${slip?' + slip':''} — verify and add.`:`Partial (${filled}/4) — fill rest manually.`;
 }
+
+// sync rule labels on load
+const _rc=document.getElementById('ruleCeiling'); if(_rc) _rc.textContent=state.dailyCeiling;
+const _rm=document.getElementById('ruleMaxBet'); if(_rm) _rm.textContent=state.maxPerBet;
 
 if(state.capital===null)setupCapital();
 refreshBets();
