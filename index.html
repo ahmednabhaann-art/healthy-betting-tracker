@@ -392,6 +392,7 @@
       </div>
       <input type="number" id="odds" placeholder="Odds" min="1" step="0.01" required>
       <input type="number" id="stake" placeholder="Stake (MYR)" min="1" max="30" value="30" required>
+      <input type="date" id="betDate" style="width:148px;">
       <input type="text" id="slipId" placeholder="Slip #" style="width:110px;">
       <button type="submit" id="submitBtn" class="add-btn">Add</button>
     </form>
@@ -1141,13 +1142,15 @@ document.getElementById('betForm').addEventListener('submit',e=>{
   if(stake>state.maxPerBet){msg.textContent=`Blocked: max ${fmt(state.maxPerBet)}/bet.`;msg.style.color='var(--red)';return;}
   const pool=todaysPool(),spent=spentForDate(todayStr());
   if(stake+spent>pool){msg.textContent=`Blocked: only ${fmt(pool-spent)} left.`;msg.style.color='var(--red)';return;}
-  state.manualBets.push({id:slipId||Date.now().toString(36),date:todayStr(),match,pick,odds:isNaN(odds)?undefined:odds,stake,result:'pending',profit:0});
+  const betDate=document.getElementById('betDate').value||todayStr();
+  state.manualBets.push({id:slipId||Date.now().toString(36),date:betDate,match,pick,odds:isNaN(odds)?undefined:odds,stake,result:'pending',profit:0});
   save(state);
   document.getElementById('betForm').reset();
   document.getElementById('stake').value=30;
   document.getElementById('teamA').selectedIndex=0;
   document.getElementById('teamB').selectedIndex=0;
   document.getElementById('match').value='';
+  document.getElementById('betDate').value=todayStr();
   msg.textContent='Logged.';msg.style.color='var(--green)';
   refreshBets();
 });
@@ -1175,6 +1178,8 @@ function parseSlip() {
   msg.style.color=filled>=3?'var(--green)':'var(--amber)';
   msg.textContent=filled>=3?`Filled ${filled}/4${slip?' + slip':''} — verify and add.`:`Partial (${filled}/4) — fill rest manually.`;
 }
+
+document.getElementById('betDate').value = todayStr();
 
 // sync rule labels on load
 const _rc=document.getElementById('ruleCeiling'); if(_rc) _rc.textContent=state.dailyCeiling;
